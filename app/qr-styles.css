@@ -1,0 +1,33 @@
+/* QR Code Design Styles */
+
+/* Dots Design - Make squares circular */
+.qr-design-dots path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.5;
+  paint-order: stroke;
+}
+
+/* Rounded Design - Soft corners */
+.qr-design-rounded path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  paint-order: stroke;
+}
+
+/* Fluid Design - Very rounded organic shapes */
+.qr-design-fluid path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+/* Sharp Design - Angular with slight rounding */
+.qr-design-sharp path {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  stroke-width: 0.5;
+  paint-order: stroke;
+}

@@ -1,0 +1,15 @@
+# robots.txt for Scify Connect
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dashboard/
+Disallow: /setup/
+Disallow: /login/
+Disallow: /auth/
+
+# Sitemap
+Sitemap: https://connect.scify-tech.com/sitemap.xml
+
+# Crawl delay
+Crawl-delay: 1

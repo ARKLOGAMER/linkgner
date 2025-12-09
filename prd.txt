@@ -1,0 +1,413 @@
+PRD: Scify Connect — Team Link-in-Bio Web App (MVP)
+
+Owner: Abel Sebastian (CBO, Scify Technologies)
+Intent: Ship in Hours
+Infra: Vercel (Next.js) + Supabase (DB/Auth/Storage)
+Brand Position: Scify’s unified identity layer for founders & core leaders.
+
+1️⃣ PRODUCT OVERVIEW
+
+Scify Connect is a personalized micro-profile engine that gives each Scify team member a branded public page:
+
+connect.scify-tech.com/<handle>
+
+
+Each profile includes:
+
+Profile image
+
+Name, role, tagline, bio
+
+Customizable links (socials, portfolio, Scify assets, Calendly, etc.)
+
+Self-serve dashboard for editing
+
+The product enables scalable personal branding, community evangelism, and leadership visibility.
+
+2️⃣ TARGET USERS
+Primary
+
+7-member founding/core team of Scify Technologies
+
+Secondary (Post-MVP)
+
+Scify ambassadors
+
+Community leaders
+
+Advisors
+
+Portfolio founders
+
+3️⃣ CORE VALUE PROPOSITION
+
+One branded identity link per Scify leader
+
+Self-service profile management
+
+No dev bottlenecks
+
+Load-fast, clean, minimalist public pages
+
+Serverless = zero ops friction
+
+Scales easily to 50–500 future users
+
+4️⃣ MVP SCOPE (SHIP TODAY)
+A. Authentication
+
+Supabase Auth (Google login OR Email OTP)
+
+First-time login → user must create a unique handle (abel, anand, etc.)
+
+B. User Profile
+
+Fields included:
+
+Full Name
+
+Role (e.g., CBO @ Scify)
+
+Tagline (1-liner)
+
+Short Bio
+
+Profile Image (upload via Supabase Storage)
+
+Handle (immutable after creation)
+
+Avatar URL (auto-updated post upload)
+
+Features:
+
+Update profile anytime
+
+Avatar upload with immediate preview
+
+C. Link Management
+
+Fields:
+
+Label (LinkedIn, GitHub, Instagram, YouTube, Portfolio, Scify IoT demo, etc.)
+
+URL
+
+Icon name
+
+Sort order
+
+Active toggle (show/hide)
+
+Actions:
+
+Add link
+
+Edit link
+
+Delete link
+
+Reorder links (Up/Down button)
+
+D. Public Profile Page
+
+Accessible at:
+
+connect.scify-tech.com/<handle>
+
+
+Includes:
+
+Avatar
+
+Full Name
+
+Role
+
+Tagline
+
+Bio
+
+Active links rendered as styled buttons
+
+Performance:
+
+SSR or ISR for speed and SEO
+
+Minimalist, brand-aligned UI
+
+E. Dashboard
+
+Tabs:
+
+Profile – full profile editor
+
+Links – CRUD interface
+
+User sees only their own data (RLS enabled).
+
+5️⃣ NON-GOALS (NOT IN MVP)
+
+Analytics / click tracking
+
+Themes or UI customizations
+
+Admin control panel
+
+Link categories
+
+Follow system
+
+Profile cover banners
+
+Community onboarding at scale
+
+These go into V2/V3.
+
+6️⃣ TECH ARCHITECTURE
+Frontend: Next.js (Vercel)
+
+App Router
+
+Tailwind CSS
+
+Server components for public profiles
+
+Client components for dashboard forms
+
+API routes for image upload
+
+Backend: Supabase
+
+Auth (Google + OTP)
+
+Postgres DB
+
+Row Level Security (RLS)
+
+Storage bucket: avatars/
+
+Public URLs for images
+
+Deployment
+
+Auto deployments from GitHub to Vercel
+
+Cloudflare DNS → CNAME → Vercel
+
+Domain: connect.scify-tech.com
+
+High-scale capable from day 1.
+
+7️⃣ DATABASE SCHEMA
+Table: profiles
+create table profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  handle text unique not null,
+  full_name text,
+  role text,
+  tagline text,
+  bio text,
+  avatar_url text,
+  created_at timestamptz default now()
+);
+
+Table: links
+create table links (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid references profiles(id) on delete cascade,
+  label text not null,
+  url text not null,
+  icon text,
+  is_active boolean default true,
+  sort_order int default 0,
+  created_at timestamptz default now()
+);
+
+Storage Bucket
+avatars/
+   <user_id>.png
+
+8️⃣ RLS POLICIES
+
+(To secure user data)
+
+Profiles table
+
+User can read any profile
+
+User can update only their own
+
+Links table
+
+User can read any links of any profile
+
+User can modify only links where profile_id = auth.uid()
+
+9️⃣ API ROUTES (Next.js /api)
+POST /api/upload-avatar
+
+Accepts file + userId
+
+Uploads to Supabase Storage bucket
+
+Generates public URL
+
+Updates profiles.avatar_url
+
+This keeps image uploads server-side secure.
+
+🔟 FRONTEND ROUTES
+Public
+
+/[handle] → Public profile
+
+/404 → Profile not found
+
+Auth + Dashboard
+
+/ → Landing + Login
+
+/setup → Create handle
+
+/dashboard → Overview
+
+/dashboard/profile → Edit profile
+
+/dashboard/links → Manage links
+
+1️⃣1️⃣ USER FLOWS
+Flow: First Login
+
+Login with Google/OTP
+
+If no profile row → redirect to /setup
+
+User chooses handle
+
+Profile row auto-created
+
+Flow: Update Profile
+
+Go to dashboard
+
+Edit fields
+
+Save changes
+
+Instant live update on public URL
+
+Flow: Upload Profile Image
+
+Click “Upload Image”
+
+File sent to /api/upload-avatar
+
+Stored in Supabase → public URL updated
+
+Page reload shows new avatar
+
+Flow: Manage Links
+
+Open Links tab
+
+Add/Edit/Delete
+
+Reorder with Up/Down
+
+Public page updates immediately
+
+1️⃣2️⃣ UI REQUIREMENTS
+Public Page Must Include:
+
+Rounded avatar (80–120px)
+
+Large name text
+
+Light role text
+
+Tagline as a short one-liner
+
+Buttons with:
+
+Full width
+
+High contrast
+
+Icon (optional)
+
+Subtle hover animation
+
+Dashboard UI:
+
+Minimal
+
+Form cards
+
+Clean Tailwind
+
+No animations needed in MVP
+
+1️⃣3️⃣ SUCCESS METRICS (MVP)
+
+7/7 Scify team members have active profiles
+
+All profiles contain working profile pictures
+
+All members manage their own links
+
+Public URLs work globally without latency issues
+
+No backend errors under multiple concurrent updates
+
+1️⃣4️⃣ BUILD TIMELINE (4 HOURS)
+Hour 1 – Setup
+
+Next.js
+
+Supabase client
+
+DB tables
+
+Auth
+
+Handle onboarding flow
+
+Hour 2 – Dashboard
+
+Profile editor
+
+Avatar upload
+
+Link CRUD operations
+
+Hour 3 – Public Profile
+
+Dynamic [handle] route
+
+Render data + links
+
+Style minimal UI
+
+Hour 4 – Deploy
+
+Vercel deploy
+
+Cloudflare domain
+
+Onboard the 7 members
+
+Basic QA
+
+🔥 1️⃣5️⃣ FINAL DELIVERABLE
+
+A fully functional Web App at:
+
+connect.scify-tech.com
+
+
+Every team member gets:
+
+connect.scify-tech.com/<handle>
+
+
+with profile photo + links + clean Scify-brand identity.
